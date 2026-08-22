@@ -4,71 +4,108 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Find Your Seat</title>
+<title>Take Your Seat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-  :root { --accent: #4472C4; --bg: #faf7f2; }
+  :root { --ink: #1c1c1c; --muted: #8f8a82; --hairline: #e6e1d8; --paper: #ffffff; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: 'Segoe UI', Arial, sans-serif;
-    background: var(--bg); color: #2b2b2b;
+    margin: 0; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased;
   }
-  header {
-    background: var(--accent); color: #fff; text-align: center;
-    padding: 28px 16px 20px;
+  header { text-align: center; padding: 56px 20px 28px; }
+  .script-title {
+    font-family: 'Great Vibes', 'Brush Script MT', cursive; font-weight: 400;
+    font-size: 3.2rem; line-height: 1; margin: 0 0 18px; color: var(--ink);
   }
-  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
-  header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
-  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
-  .tabs { display: flex; gap: 8px; margin: 16px 0; }
+  .couple-names {
+    font-family: 'Playfair Display', Georgia, serif; font-weight: 600;
+    font-size: 1.3rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px;
+  }
+  .wedding-date {
+    font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin: 0;
+  }
+  .welcome {
+    text-align: center; color: var(--muted); font-size: 1.05rem; font-style: italic;
+    margin: 0 0 32px; padding: 0 24px;
+  }
+  .container { max-width: 560px; margin: 0 auto; padding: 0 28px 48px; }
+  .tabs {
+    display: flex; justify-content: center; gap: 36px;
+    border-bottom: 1px solid var(--hairline); margin-bottom: 32px;
+  }
   .tab-btn {
-    flex: 1; padding: 12px; border: none; border-radius: 10px;
-    background: #fff; color: var(--accent); font-weight: 600;
-    font-size: 1rem; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    background: none; border: none; cursor: pointer; font-family: inherit;
+    font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); padding: 0 0 16px; position: relative;
   }
-  .tab-btn.active { background: var(--accent); color: #fff; }
+  .tab-btn.active { color: var(--ink); }
+  .tab-btn.active::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink);
+  }
   .search-box {
-    width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 10px;
-    border: 1px solid #ccc; margin-bottom: 18px;
+    display: block; width: 100%; border: none; border-bottom: 1px solid var(--hairline);
+    background: transparent; padding: 10px 2px; font-size: 1.05rem; font-family: inherit;
+    font-style: italic; text-align: center; margin-bottom: 40px; color: var(--ink);
   }
-  .letter-group, .table-group { margin-bottom: 18px; }
-  .letter-heading, .table-heading {
-    background: var(--accent); color: #fff; padding: 6px 12px;
-    border-radius: 8px; font-weight: 700; margin-bottom: 8px; font-size: 1rem;
+  .search-box:focus { outline: none; border-color: var(--ink); }
+  .search-box::placeholder { color: var(--muted); }
+  .letter-group, .table-group { margin-bottom: 40px; }
+  .letter-badge {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; margin: 0 auto 22px;
   }
-  .guest-card {
-    background: #fff; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
-    display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  .table-heading {
+    text-align: center; font-size: 0.8rem; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 20px;
   }
-  .guest-name { font-weight: 600; }
-  .guest-meta { color: var(--accent); font-weight: 700; font-size: 0.95rem; white-space: nowrap; margin-left: 10px; }
-  .guest-notes { color: #777; font-size: 0.85rem; margin-top: 2px; }
-  .empty-msg { text-align: center; color: #888; padding: 24px 0; }
+  .table-heading::before, .table-heading::after {
+    content: ''; display: inline-block; width: 28px; height: 1px; background: var(--hairline);
+    vertical-align: middle; margin: 0 14px;
+  }
+  .guest-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 13px 0; border-bottom: 1px solid var(--hairline);
+  }
+  .guest-name { font-size: 1.1rem; letter-spacing: 0.02em; }
+  .guest-meta {
+    font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap; margin-left: 16px;
+  }
+  .guest-notes { font-size: 0.8rem; color: var(--muted); font-style: italic; margin-top: 3px; }
+  .empty-msg { text-align: center; color: var(--muted); font-style: italic; padding: 48px 0; }
   .view { display: none; }
   .view.active { display: block; }
-  footer { text-align: center; color: #999; font-size: 0.8rem; padding: 24px 16px; }
-  footer a { color: inherit; }
+  footer {
+    text-align: center; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.16em;
+    text-transform: uppercase; padding: 24px 16px 48px;
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Find Your Seat</h1>
-  <p>John & Jane &middot; 2026-09-12</p>
+  <h1 class="script-title">Take Your Seat</h1>
+  <p class="couple-names">John & Jane</p>
+  <p class="wedding-date">2026-09-12</p>
 </header>
 <div class="container">
-  <p style="text-align:center; color:#555;">Welcome! Search below to find your table.</p>
+  <p class="welcome">Welcome! Search below to find your table.</p>
 
   <div class="tabs">
-    <button class="tab-btn active" data-view="by-name">Search by Last Name</button>
-    <button class="tab-btn" data-view="by-table">Search by Table</button>
+    <button class="tab-btn active" data-view="by-name">Last Name</button>
+    <button class="tab-btn" data-view="by-table">Table</button>
   </div>
 
-  <input id="search-input" class="search-box" type="text" placeholder="Type a name or table number...">
+  <input id="search-input" class="search-box" type="text" placeholder="Search a name or table...">
 
   <div id="by-name" class="view active"></div>
   <div id="by-table" class="view"></div>
 </div>
-<footer>Powered by Scan2Sit</footer>
+<footer>Scan2Sit</footer>
 
 <script type="application/json" id="guest-data">[{"first_name": "John", "last_name": "Smith", "table": 1, "notes": ""}, {"first_name": "Jane", "last_name": "Smith", "table": 1, "notes": ""}, {"first_name": "Maria", "last_name": "Garcia", "table": 2, "notes": "Vegetarian"}]</script>
 <script>
@@ -103,9 +140,9 @@
     }));
   }
 
-  function renderCard(guest, showTable) {
-    const card = document.createElement('div');
-    card.className = 'guest-card';
+  function renderRow(guest, showTable) {
+    const row = document.createElement('div');
+    row.className = 'guest-row';
 
     const left = document.createElement('div');
     const name = document.createElement('div');
@@ -118,18 +155,18 @@
       notes.textContent = guest.notes;
       left.appendChild(notes);
     }
-    card.appendChild(left);
+    row.appendChild(left);
 
     if (showTable) {
       const meta = document.createElement('div');
       meta.className = 'guest-meta';
       meta.textContent = 'Table ' + (guest.table || '?');
-      card.appendChild(meta);
+      row.appendChild(meta);
     }
-    return card;
+    return row;
   }
 
-  function renderGroups(container, groups, showTable) {
+  function renderGroups(container, groups, showTable, badgeStyle) {
     container.textContent = '';
     if (groups.length === 0) {
       const empty = document.createElement('div');
@@ -140,12 +177,12 @@
     }
     groups.forEach(group => {
       const section = document.createElement('div');
-      section.className = 'letter-group';
+      section.className = badgeStyle === 'circle' ? 'letter-group' : 'table-group';
       const heading = document.createElement('div');
-      heading.className = 'letter-heading';
+      heading.className = badgeStyle === 'circle' ? 'letter-badge' : 'table-heading';
       heading.textContent = group.heading;
       section.appendChild(heading);
-      group.guests.forEach(g => section.appendChild(renderCard(g, showTable)));
+      group.guests.forEach(g => section.appendChild(renderRow(g, showTable)));
       container.appendChild(section);
     });
   }
@@ -156,8 +193,8 @@
       (g.first_name + ' ' + g.last_name).toLowerCase().includes(q) ||
       String(g.table).toLowerCase().includes(q)
     );
-    renderGroups(document.getElementById('by-name'), groupByLetter(filtered), true);
-    renderGroups(document.getElementById('by-table'), groupByTable(filtered), false);
+    renderGroups(document.getElementById('by-name'), groupByLetter(filtered), true, 'circle');
+    renderGroups(document.getElementById('by-table'), groupByTable(filtered), false, 'rule');
   }
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
