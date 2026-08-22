@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Find Your Seat</title>
+<style>
+  :root { --accent: #4472C4; --bg: #faf7f2; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg); color: #2b2b2b;
+  }
+  header {
+    background: var(--accent); color: #fff; text-align: center;
+    padding: 28px 16px 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .tabs { display: flex; gap: 8px; margin: 16px 0; }
+  .tab-btn {
+    flex: 1; padding: 12px; border: none; border-radius: 10px;
+    background: #fff; color: var(--accent); font-weight: 600;
+    font-size: 1rem; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .search-box {
+    width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 10px;
+    border: 1px solid #ccc; margin-bottom: 18px;
+  }
+  .letter-group, .table-group { margin-bottom: 18px; }
+  .letter-heading, .table-heading {
+    background: var(--accent); color: #fff; padding: 6px 12px;
+    border-radius: 8px; font-weight: 700; margin-bottom: 8px; font-size: 1rem;
+  }
+  .guest-card {
+    background: #fff; border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .guest-name { font-weight: 600; }
+  .guest-meta { color: var(--accent); font-weight: 700; font-size: 0.95rem; white-space: nowrap; margin-left: 10px; }
+  .guest-notes { color: #777; font-size: 0.85rem; margin-top: 2px; }
+  .empty-msg { text-align: center; color: #888; padding: 24px 0; }
+  .view { display: none; }
+  .view.active { display: block; }
+  footer { text-align: center; color: #999; font-size: 0.8rem; padding: 24px 16px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Find Your Seat</h1>
+  <p>John & Jane &middot; 2026-09-12</p>
+</header>
+<div class="container">
+  <p style="text-align:center; color:#555;">Welcome! Search below to find your table.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-view="by-name">Search by Last Name</button>
+    <button class="tab-btn" data-view="by-table">Search by Table</button>
+  </div>
+
+  <input id="search-input" class="search-box" type="text" placeholder="Type a name or table number...">
+
+  <div id="by-name" class="view active"></div>
+  <div id="by-table" class="view"></div>
+</div>
+<footer>Powered by Scan2Sit</footer>
+
+<script type="application/json" id="guest-data">[{"first_name": "John", "last_name": "Smith", "table": 1, "notes": ""}, {"first_name": "Jane", "last_name": "Smith", "table": 1, "notes": ""}, {"first_name": "Maria", "last_name": "Garcia", "table": 2, "notes": "Vegetarian"}]</script>
+<script>
+(function () {
+  const guests = JSON.parse(document.getElementById('guest-data').textContent);
+
+  function groupByLetter(list) {
+    const groups = {};
+    list.forEach(g => {
+      const letter = (g.last_name[0] || '#').toUpperCase();
+      (groups[letter] = groups[letter] || []).push(g);
+    });
+    return Object.keys(groups).sort().map(letter => ({
+      heading: letter,
+      guests: groups[letter].sort((a, b) => a.last_name.localeCompare(b.last_name) || a.first_name.localeCompare(b.first_name)),
+    }));
+  }
+
+  function groupByTable(list) {
+    const groups = {};
+    list.forEach(g => {
+      const key = g.table || 'Unassigned';
+      (groups[key] = groups[key] || []).push(g);
+    });
+    return Object.keys(groups).sort((a, b) => {
+      const na = parseFloat(a), nb = parseFloat(b);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return String(a).localeCompare(String(b));
+    }).map(key => ({
+      heading: 'Table ' + key,
+      guests: groups[key].sort((a, b) => a.last_name.localeCompare(b.last_name)),
+    }));
+  }
+
+  function renderCard(guest, showTable) {
+    const card = document.createElement('div');
+    card.className = 'guest-card';
+
+    const left = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'guest-name';
+    name.textContent = guest.first_name + ' ' + guest.last_name;
+    left.appendChild(name);
+    if (guest.notes) {
+      const notes = document.createElement('div');
+      notes.className = 'guest-notes';
+      notes.textContent = guest.notes;
+      left.appendChild(notes);
+    }
+    card.appendChild(left);
+
+    if (showTable) {
+      const meta = document.createElement('div');
+      meta.className = 'guest-meta';
+      meta.textContent = 'Table ' + (guest.table || '?');
+      card.appendChild(meta);
+    }
+    return card;
+  }
+
+  function renderGroups(container, groups, showTable) {
+    container.textContent = '';
+    if (groups.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-msg';
+      empty.textContent = 'No matches found.';
+      container.appendChild(empty);
+      return;
+    }
+    groups.forEach(group => {
+      const section = document.createElement('div');
+      section.className = 'letter-group';
+      const heading = document.createElement('div');
+      heading.className = 'letter-heading';
+      heading.textContent = group.heading;
+      section.appendChild(heading);
+      group.guests.forEach(g => section.appendChild(renderCard(g, showTable)));
+      container.appendChild(section);
+    });
+  }
+
+  function applyFilter(query) {
+    const q = query.trim().toLowerCase();
+    const filtered = q === '' ? guests : guests.filter(g =>
+      (g.first_name + ' ' + g.last_name).toLowerCase().includes(q) ||
+      String(g.table).toLowerCase().includes(q)
+    );
+    renderGroups(document.getElementById('by-name'), groupByLetter(filtered), true);
+    renderGroups(document.getElementById('by-table'), groupByTable(filtered), false);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view).classList.add('active');
+    });
+  });
+
+  document.getElementById('search-input').addEventListener('input', e => applyFilter(e.target.value));
+
+  applyFilter('');
+})();
+</script>
+</body>
+</html>
