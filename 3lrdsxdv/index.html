@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Find Your Seat</title>
+<title>Take Your Seat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -18,11 +18,20 @@
   header { text-align: center; padding: 56px 20px 28px; }
   .eyebrow {
     font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
-    color: var(--muted); margin: 0 0 18px;
+    color: var(--muted); margin: 0 0 14px;
   }
-  .script-title {
+  .title-caps {
+    font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+    font-size: 2rem; letter-spacing: 0.07em; text-transform: uppercase; margin: 0 0 4px;
+  }
+  .script-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 24px;
+  }
+  .script-line { flex: 1 1 auto; max-width: 64px; height: 1px; background: var(--hairline); }
+  .heart { font-size: 0.7rem; color: var(--muted); }
+  .script-word {
     font-family: 'Alex Brush', 'Brush Script MT', cursive; font-weight: 400;
-    font-size: 3rem; line-height: 1.1; margin: 0 0 20px; color: var(--ink);
+    font-size: 3.4rem; line-height: 1; color: var(--ink);
   }
   .couple-names {
     font-family: 'Playfair Display', Georgia, serif; font-weight: 600;
@@ -93,7 +102,14 @@
 <body>
 <header>
   <p class="eyebrow">Welcome To Our Wedding</p>
-  <h1 class="script-title">Find Your Seat</h1>
+  <h1 class="title-caps">Take Your</h1>
+  <div class="script-row">
+    <span class="script-line"></span>
+    <span class="heart">&#9825;</span>
+    <span class="script-word">Seat</span>
+    <span class="heart">&#9825;</span>
+    <span class="script-line"></span>
+  </div>
   <p class="couple-names">John &amp; Jane</p>
   <p class="wedding-date">09-12-2026</p>
 </header>
